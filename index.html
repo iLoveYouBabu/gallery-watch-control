@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#172b27">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https: http://127.0.0.1:* http://localhost:*; base-uri 'none'; form-action 'none'; manifest-src 'self'">
+  <title>플로버 갤러리 · 긴급 관리</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="플로버 갤러리 긴급 관리 홈"><span class="brand-mark" aria-hidden="true">f</span><span>플로버 갤러리<small>긴급 관리</small></span></a>
+    <button id="logout" class="text-button" hidden>잠그기</button>
+  </header>
+  <main>
+    <section id="login-panel" class="login-panel" aria-labelledby="login-title">
+      <div class="eyebrow">GALLERY WATCH</div>
+      <h1 id="login-title">필요할 때,<br>빠르게 대응하세요.</h1>
+      <p class="muted intro">승인된 운영자만 사용할 수 있는 갤러리 긴급 관리 화면입니다.</p>
+      <form id="login-form" class="login-card">
+        <label for="password">운영자 비밀번호</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256" placeholder="전달받은 비밀번호를 입력하세요">
+        <button id="login-button" class="primary" type="submit">관리 화면 열기 <span aria-hidden="true">→</span></button>
+        <p class="hint">비밀번호는 화면이나 주소에 저장되지 않습니다.</p>
+      </form>
+      <p id="configuration-message" class="notice" hidden></p>
+    </section>
+
+    <section id="dashboard" hidden aria-label="긴급 관리 대시보드">
+      <div class="heading-row"><div><div class="eyebrow">EMERGENCY CONTROL</div><h1>긴급 관리</h1><p class="muted">시작 후 작성된 비회원·흰딱의 글과 댓글을 처리합니다.</p></div><span id="operator" class="operator"></span></div>
+      <section class="connection-strip" aria-label="PC 연결 상태">
+        <div><span id="connection-dot" class="dot"></span><strong id="connection-label">PC 상태 확인 중</strong><span id="last-seen" class="muted"></span></div>
+        <button id="refresh" class="small-button">새로고침</button>
+      </section>
+      <p id="offline-message" class="notice" hidden>PC와 연결되지 않았습니다. 새로 시작할 수 없으며, 실제 중지 여부는 연결 복구 후 확인할 수 있습니다.</p>
+      <p id="demo-message" class="notice" hidden>로컬 시험 연결입니다. 외부에서 사용할 수 있는 배포 주소가 아닙니다.</p>
+      <div class="policy-row"><span>자동 종료 <strong>5분</strong></span><span>삭제 + <strong>6시간 차단</strong></span><span>운영 알림 <strong>미니갤</strong></span></div>
+
+      <div class="mode-grid">
+        <section class="mode-card" aria-labelledby="posts-title">
+          <div class="card-top"><span class="mode-number">01</span><span id="posts-badge" class="badge">확인 중</span></div>
+          <h2 id="posts-title">게시글</h2><p class="muted mode-description">실행 이후 작성되는 비회원·흰딱 게시글 전체를 삭제·차단합니다.</p>
+          <div class="remaining"><span>자동 종료까지</span><strong id="posts-remaining">—</strong></div>
+          <div class="counts"><span>삭제 <strong id="posts-deleted">0</strong></span><span>차단 <strong id="posts-blocked">0</strong></span><span>보류·오류 <strong id="posts-failed">0</strong></span></div>
+          <div class="actions"><button id="posts-start" class="danger" disabled>글 모드 시작</button><button id="posts-stop" class="secondary" disabled>중지</button></div>
+        </section>
+        <section class="mode-card" aria-labelledby="comments-title">
+          <div class="card-top"><span class="mode-number">02</span><span id="comments-badge" class="badge">확인 중</span></div>
+          <h2 id="comments-title">키워드 댓글</h2><p class="muted mode-description">실행 이후 작성된 검색어 일치 댓글 중 비회원·흰딱 댓글을 삭제·차단합니다.</p>
+          <div class="remaining"><span>자동 종료까지</span><strong id="comments-remaining">—</strong></div>
+          <div class="counts"><span>삭제 <strong id="comments-deleted">0</strong></span><span>차단 <strong id="comments-blocked">0</strong></span><span>보류·오류 <strong id="comments-failed">0</strong></span></div>
+          <div class="actions"><button id="comments-start" class="danger" disabled>댓글 모드 시작</button><button id="comments-stop" class="secondary" disabled>중지</button></div>
+        </section>
+      </div>
+
+      <section class="keywords-card" aria-labelledby="keywords-title">
+        <div class="section-title"><div><h2 id="keywords-title">댓글 검색어</h2><p class="muted">7초마다 검색어 하나씩 순서대로 조회합니다.</p></div><span id="keyword-count" class="badge neutral">0개</span></div>
+        <label for="keywords" class="sr-only">댓글 검색어, 한 줄에 하나씩 입력</label>
+        <textarea id="keywords" rows="4" maxlength="3030" placeholder="검색어를 한 줄에 하나씩 입력하세요"></textarea>
+        <div class="keyword-footer"><p id="keyword-cycle" class="hint">PC에 검색어를 저장한 후 댓글 모드를 시작해 주세요.</p><button id="keywords-save" class="secondary" disabled>검색어 저장</button></div>
+        <p id="keyword-current" class="hint"></p>
+      </section>
+      <section class="activity-card" aria-labelledby="activity-title"><div class="section-title"><h2 id="activity-title">최근 실행 요청</h2><span class="muted small">실제 반영 여부 확인</span></div><ol id="activity-list" class="activity-list"><li class="muted">아직 실행 요청이 없습니다.</li></ol></section>
+      <div class="stop-row"><p class="hint">글·댓글 모드를 함께 중지합니다.<br>기존 AI 판정과 일반 도배 감시는 계속됩니다.</p><button id="stop-all" class="stop-all" disabled>긴급 모드 전체 중지</button></div>
+      <p id="worker-error" class="notice" hidden></p>
+    </section>
+    <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+  </main>
+  <footer>플로버 갤러리 운영 도구<span>실제 처리는 연결된 PC에서 수행됩니다.</span></footer>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title"><div class="eyebrow">실행 범위 확인</div><h2 id="confirm-title">긴급 모드를 시작할까요?</h2><p id="confirm-description"></p><div class="dialog-actions"><button id="confirm-cancel" type="button" class="secondary" autofocus>취소</button><button id="confirm-accept" type="button" class="danger">확인 후 시작</button></div></dialog>
+  <script src="config.js"></script>
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
